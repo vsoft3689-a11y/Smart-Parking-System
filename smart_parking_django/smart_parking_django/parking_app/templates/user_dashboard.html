@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2 class="text-center mb-4 fw-bold text-primary text-uppercase">User Dashboard</h2>
+
+  <div class="row">
+    <!-- 🅿️ Available Parking Slots -->
+    <div class="col-md-8 mb-4">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Available Parking Slots</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            {% for slot in slots %}
+              <div class="col-md-4 mb-3">
+                <div class="card border-0 shadow-sm h-100 text-center">
+                  <div class="card-body">
+                    <h5 class="card-title text-primary">Slot {{ slot.slot_number }}</h5>
+                    <p class="text-muted mb-1">Location: {{ slot.location }}</p>
+
+                    {% if slot.status == 'available' %}
+                      <span class="badge bg-success mb-2">{{ slot.status }}</span>
+                      <div>
+                        <a href="{% url 'book_slot_with_id' slot.id %}" class="btn btn-sm btn-success">
+                          Book Now
+                        </a>
+                      </div>
+                    {% else %}
+                      <span class="badge bg-danger mb-2">{{ slot.status }}</span>
+                      <div>
+                        <button class="btn btn-sm btn-secondary" disabled>Booked</button>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% empty %}
+              <div class="col-12 text-center">
+                <p class="text-muted">No parking slots available.</p>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📅 User Bookings -->
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Your Bookings</h5>
+        </div>
+        <div class="card-body p-0">
+          <ul class="list-group list-group-flush">
+            {% for b in bookings %}
+              <li class="list-group-item d-flex flex-column align-items-start">
+                <div class="w-100">
+                  <strong>Slot {{ b.slot.slot_number }}</strong>
+                  <div class="small text-muted">
+                    <div>From: {{ b.start_time|date:"Y-m-d H:i" }}</div>
+                    <div>To: {{ b.end_time|date:"Y-m-d H:i" }}</div>
+                  </div>
+
+                  {% if b.status == 'active' %}
+                    <span class="badge bg-success mt-2">{{ b.status }}</span>
+                    <a href="{% url 'cancel_booking' b.id %}" class="btn btn-sm btn-danger mt-2">Cancel</a>
+                  {% elif b.status == 'cancelled' %}
+                    <span class="badge bg-danger mt-2">{{ b.status }}</span>
+                  {% elif b.status == 'completed' %}
+                    <span class="badge bg-secondary mt-2">{{ b.status }}</span>
+                  {% else %}
+                    <span class="badge bg-dark mt-2">{{ b.status }}</span>
+                  {% endif %}
+                </div>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-center text-muted py-3">No bookings found.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
